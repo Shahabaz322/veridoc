@@ -102,7 +102,7 @@ export interface CreateEncryptedDocumentInput {
 export function mapLegacyDocumentToNew(oldDoc: {
   hash: string;
   title: string;
-  creator_address: string;
+  owner_address: string;
   file_url: string;
   is_encrypted: boolean;
   blockchain_tx?: string;
@@ -110,7 +110,7 @@ export function mapLegacyDocumentToNew(oldDoc: {
   return {
     title: oldDoc.title,
     document_hash: oldDoc.hash,
-    owner_address: oldDoc.creator_address,
+    owner_address: oldDoc.owner_address,
     file_path: oldDoc.file_url,
     is_public: !oldDoc.is_encrypted, // Inverse logic
     blockchain_tx_hash: oldDoc.blockchain_tx,

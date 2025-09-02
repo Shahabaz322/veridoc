@@ -13,9 +13,9 @@ export async function GET(
   const resolvedParams = await params;
   const id = Number(resolvedParams.id);
   if (isNaN(id))
-    return NextResponse.json({ error: "Некорректный id" }, { status: 400 });
+    return NextResponse.json({ error: "Incorrect id" }, { status: 400 });
   const doc = await orm.getDocumentById(id);
   if (!doc)
-    return NextResponse.json({ error: "Документ не найден" }, { status: 404 });
+    return NextResponse.json({ error: "Document not found" }, { status: 404 });
   return NextResponse.json(doc);
 }

@@ -189,49 +189,57 @@ export class DocumentInvitationORM {
    * Get all documents where user is either creator or invited as signer
    */
   async getDocumentsByWalletAddress(walletAddress: string): Promise<Document[]> {
-    try {
-      // Get documents where user is creator
-      const { data: createdDocs, error: createdError } = await this.supabase
-        .from('documents')
-        .select('*')
-        .eq('creator_address', walletAddress);
-      if (createdError) {
-        console.error('Error getting documents created by user:', createdError);
-        return [];
-      }
+  try {
+    // ✅ Get documents where user is the owner (not creator)
+    const { data: ownedDocs, error: ownedError } = await this.supabase
+      .from('documents')
+      .select('*')
+      .eq('owner_address', walletAddress);  // <-- FIXED
 
-      // Get invitations where user is signer
-      const { data: invitations, error: invError } = await this.supabase
-        .from('invitations')
-        .select('document_id')
-        .eq('wallet_address', walletAddress);
-      if (invError) {
-        console.error('Error getting user invitations:', invError);
-        return createdDocs as Document[];
-      }
-      const invitedDocIds = (invitations as { document_id: string }[]).map(i => i.document_id);
-
-      // Get documents where user is invited
-      let invitedDocs: Document[] = [];
-      if (invitedDocIds.length > 0) {
-        const { data: docs, error: docsError } = await this.supabase
-          .from('documents')
-          .select('*')
-          .in('id', invitedDocIds);
-        if (docsError) {
-          console.error('Error getting documents by invitations:', docsError);
-        } else {
-          invitedDocs = docs as Document[];
-        }
-      }
-
-      // Combine and remove duplicates
-      const allDocs = [...(createdDocs as Document[]), ...invitedDocs];
-      const uniqueDocs = allDocs.filter((doc, idx, arr) => arr.findIndex(d => d.id === doc.id) === idx);
-      return uniqueDocs;
-    } catch (error) {
-      console.error('Unexpected error while getting user documents:', error);
+    if (ownedError) {
+      console.error('Error getting documents owned by user:', ownedError);
       return [];
     }
+
+    // ✅ Get invitations where user is signer
+    const { data: invitations, error: invError } = await this.supabase
+      .from('invitations')
+      .select('document_id')
+      .eq('wallet_address', walletAddress);
+
+    if (invError) {
+      console.error('Error getting user invitations:', invError);
+      return ownedDocs as Document[];
+    }
+
+    const invitedDocIds = (invitations as { document_id: string }[]).map(i => i.document_id);
+
+    // ✅ Get documents where user is invited
+    let invitedDocs: Document[] = [];
+    if (invitedDocIds.length > 0) {
+      const { data: docs, error: docsError } = await this.supabase
+        .from('documents')
+        .select('*')
+        .in('document_id', invitedDocIds); // <-- use document_id not id if that’s your foreign key
+
+      if (docsError) {
+        console.error('Error getting documents by invitations:', docsError);
+      } else {
+        invitedDocs = docs as Document[];
+      }
+    }
+
+    // ✅ Combine and remove duplicates
+    const allDocs = [...(ownedDocs as Document[]), ...invitedDocs];
+    const uniqueDocs = allDocs.filter(
+      (doc, idx, arr) => arr.findIndex(d => d.id === doc.id) === idx
+    );
+
+    return uniqueDocs;
+  } catch (error) {
+    console.error('Unexpected error while getting user documents:', error);
+    return [];
   }
+}
+
 }

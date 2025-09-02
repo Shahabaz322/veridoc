@@ -7,7 +7,7 @@ const orm = new DocumentInvitationORM(process.env.SUPABASE_URL!, process.env.SUP
 export async function POST(req: NextRequest) {
   const body: CreateInvitationInput = await req.json();
   const inv = await orm.createInvitation(body);
-  if (!inv) return NextResponse.json({ error: 'Ошибка создания приглашения' }, { status: 500 });
+  if (!inv) return NextResponse.json({ error: 'Error creating invitation' }, { status: 500 });
   return NextResponse.json(inv);
 }
 
@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
     const invitations = await orm.getInvitationsByDocumentId(Number(docId));
     const specificInvitation = invitations.find(inv => inv.wallet_address.toLowerCase() === address!.toLowerCase());
     if (!specificInvitation) {
-      return NextResponse.json({ error: 'Приглашение не найдено' }, { status: 404 });
+      return NextResponse.json({ error: 'No invitation found' }, { status: 404 });
     }
     return NextResponse.json(specificInvitation);
   }
@@ -35,7 +35,7 @@ export async function GET(req: NextRequest) {
     const data = await orm.getInvitationsByDocumentId(Number(docId));
     return NextResponse.json(data);
   }
-  return NextResponse.json({ error: 'Не указан wallet/wallet_address или document_id' }, { status: 400 });
+  return NextResponse.json({ error: 'Not specified wallet/wallet_address or document_id' }, { status: 400 });
 }
 
 export async function PUT(req: NextRequest) {
@@ -45,6 +45,6 @@ export async function PUT(req: NextRequest) {
     status,
     { public_key, encrypted_aes_key }
   );
-  if (!updated) return NextResponse.json({ error: 'Ошибка обновления' }, { status: 500 });
+  if (!updated) return NextResponse.json({ error: 'Update error' }, { status: 500 });
   return NextResponse.json(updated);
 } 

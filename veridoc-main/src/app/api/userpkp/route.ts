@@ -8,38 +8,38 @@ export async function POST(req: NextRequest) {
   try {
     const body: CreateUserPKPInput = await req.json();
     
-    // Валидация входных данных
+    // Validation of input data
     if (!body.wallet_address || !body.token_id || !body.public_key) {
       return NextResponse.json(
-        { error: 'Обязательные поля: wallet_address, token_id, public_key' }, 
+        { error: 'Required fields: wallet_address, token_id, public_key' }, 
         { status: 400 }
       );
     }
 
-    // Проверяем, не существует ли уже PKP для этого кошелька
+    // We check if there is already a PKP for this wallet
     const existingPKP = await orm.getUserPKPByWalletAddress(body.wallet_address);
     if (existingPKP) {
       return NextResponse.json(
-        { error: 'PKP для этого кошелька уже существует' }, 
+        { error: 'The PKP for this wallet already exists' }, 
         { status: 409 }
       );
     }
 
     const pkp = await orm.createUserPKP(body);
     if (!pkp) {
-      return NextResponse.json({ error: 'Ошибка создания PKP' }, { status: 500 });
+      return NextResponse.json({ error: 'Error creating PKP' }, { status: 500 });
     }
     
     return NextResponse.json(pkp);
   } catch (error) {
-    console.error('Ошибка в POST /api/userpkp:', error);
-    return NextResponse.json({ error: 'Внутренняя ошибка сервера' }, { status: 500 });
+    console.error('Error in POST /api/userpkp:', error);
+    return NextResponse.json({ error: 'Server internal error' }, { status: 500 });
   }
 }
 
 export async function GET(req: NextRequest) {
   const wallet = req.nextUrl.searchParams.get('wallet');
-  if (!wallet) return NextResponse.json({ error: 'Не указан wallet' }, { status: 400 });
+  if (!wallet) return NextResponse.json({ error: 'Wallet not specified' }, { status: 400 });
   const pkp = await orm.getUserPKPByWalletAddress(wallet);
   if (!pkp) return NextResponse.json({ error: 'PKP не найден' }, { status: 404 });
   return NextResponse.json(pkp);
